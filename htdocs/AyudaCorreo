@@ -1,0 +1,20 @@
+Archivos modificados para que funcione el correo:
+
+trabajoClase/back-end/README.md
+
+trabajoClase/back-end/app/.env.example
+
+trabajoClase/back-end/app/app/Http/Controllers/ReservaController.php
+
+trabajoClase/back-end/app/app/Mail/ReservaConfirmadaMail.php
+
+trabajoClase/back-end/app/resources/views/mail/reservas/confirmada.blade.php
+
+trabajoClase/back-end/app/tests/Feature/ReservaEmailTest.php
+
+trabajoClase/back-end/compose.yaml
+
+trabajoClase/back-end/app/.env
+
+
+Mirar archivos para saber como funciona el correo.
