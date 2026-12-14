@@ -41,6 +41,12 @@ services:
       retries: 20
       start_period: 30s
 
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+
 volumes:
   mysql_data:
   frontend_node_modules:

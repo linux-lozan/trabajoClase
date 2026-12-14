@@ -130,11 +130,24 @@ export function Listadocharlas({
     setReservandoId(charla.id_charla);
 
     try {
-      await createReservation(usuarioActual.id_usuario, charla.id_charla);
+      const respuesta = await createReservation(usuarioActual.id_usuario, charla.id_charla);
+
+      let mensaje = "¡Reserva confirmada! Se ha guardado correctamente.";
+      let tipo = "exito";
+
+      // Si hay información sobre el estado del email, incluirla en el mensaje
+      if (respuesta.email_status) {
+        if (respuesta.email_status.estado === "enviado") {
+          mensaje += " " + respuesta.email_status.mensaje;
+        } else if (respuesta.email_status.estado === "error") {
+          tipo = "advertencia";
+          mensaje += " ⚠️ " + respuesta.email_status.mensaje;
+        }
+      }
 
       setNotificacion({
-        tipo: "exito",
-        mensaje: "¡Reserva confirmada! Se ha guardado correctamente.",
+        tipo,
+        mensaje,
       });
 
       // Actualizar conteo y reservas del usuario

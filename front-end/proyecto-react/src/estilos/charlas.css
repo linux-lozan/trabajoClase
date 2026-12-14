@@ -276,6 +276,12 @@
     color: #0c5460;
 }
 
+.notificacion-advertencia {
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    color: #856404;
+}
+
 .notificacion-icono {
     font-weight: bold;
     font-size: 1.2rem;

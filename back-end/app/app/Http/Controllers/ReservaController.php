@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Reserva;
 use App\Models\Charla;
+use App\Models\NotificacionEmail;
+use App\Mail\ReservaConfirmadaMail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 class ReservaController extends Controller
@@ -50,7 +53,15 @@ class ReservaController extends Controller
             );
         }
 
-        return response()->json(Reserva::create($validated), 201);
+        $reserva = Reserva::create($validated);
+        $reserva->load(['user', 'charla']);
+
+        $emailStatus = $this->sendConfirmationEmail($reserva);
+
+        return response()->json([
+            'reserva' => $reserva,
+            'email_status' => $emailStatus,
+        ], 201);
     }
 
     public function show(Reserva $reserva)
@@ -114,5 +125,46 @@ class ReservaController extends Controller
             ->count();
 
         return response()->json(['count' => $count]);
+    }
+
+    /**
+     * Envía la confirmación sin deshacer una reserva que ya se ha creado.
+     * El resultado queda registrado para poder comprobarlo desde el panel.
+     * Retorna un array con el estado del envío y mensaje descriptivo.
+     */
+    private function sendConfirmationEmail(Reserva $reserva): array
+    {
+        try {
+            Mail::to($reserva->user->email)->send(new ReservaConfirmadaMail($reserva));
+
+            NotificacionEmail::create([
+                'id_reserva' => $reserva->id_reserva,
+                'destinatario' => $reserva->user->email,
+                'tipo' => 'confirmacion',
+                'fecha_envio' => now(),
+                'estado_envio' => 'enviado',
+            ]);
+
+            return [
+                'estado' => 'enviado',
+                'mensaje' => 'Correo de confirmación enviado correctamente.',
+            ];
+        } catch (\Throwable $exception) {
+            NotificacionEmail::create([
+                'id_reserva' => $reserva->id_reserva,
+                'destinatario' => $reserva->user->email,
+                'tipo' => 'confirmacion',
+                'fecha_envio' => now(),
+                'estado_envio' => 'error',
+                'error' => $exception->getMessage(),
+            ]);
+
+            report($exception);
+
+            return [
+                'estado' => 'error',
+                'mensaje' => 'No se pudo enviar el correo de confirmación. La reserva se ha guardado correctamente.',
+            ];
+        }
     }
 }

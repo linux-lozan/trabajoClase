@@ -24,6 +24,7 @@ export function Notificacion({ tipo, mensaje, duracion = 4000, onClose }) {
                 {tipo === 'exito' && '✓'}
                 {tipo === 'error' && '✕'}
                 {tipo === 'info' && 'ℹ'}
+                {tipo === 'advertencia' && '⚠'}
             </span>
             <p className="notificacion-mensaje">{mensaje}</p>
         </div>

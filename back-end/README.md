@@ -49,6 +49,31 @@ autorización.
    al seeder en lugar de insertarlo a mano en su base de datos local.
    Organizador de prueba: `organizador@gmail.com` / `1234`.
 
+## Confirmaciones por correo
+
+Al crear una reserva válida, Laravel crea y envía el correo
+`ReservaConfirmadaMail`. El envío no bloquea la reserva: tanto un envío correcto
+como un error se guardan en `notificaciones_email`, por lo que se puede auditar
+desde `GET /api/notificaciones-email`.
+
+Para desarrollo se incluye Mailpit. Tras levantar Compose, su bandeja local
+está disponible en `http://localhost:8025`. No entrega mensajes a Internet:
+permite demostrar y comprobar los correos con seguridad.
+
+Si ya tienes un archivo `app/.env`, actualiza sus variables de correo y reinicia
+los servicios para usar Mailpit:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=mailpit
+MAIL_PORT=1025
+MAIL_FROM_ADDRESS="no-reply@sabitech.test"
+MAIL_FROM_NAME="SABITECH"
+```
+
+Para producción solo hay que sustituir esas variables por las credenciales SMTP
+del proveedor elegido. El código de la reserva no cambia.
+
 MySQL inicializa el esquema desde `../data-base/sabitech_.sql` al crear por
 primera vez el volumen de datos. El script de inicialización no se vuelve a
 ejecutar si el volumen ya contiene una base inicializada. No borres ese volumen
